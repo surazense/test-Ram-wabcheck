@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IoT Admin Console</title>
+  <meta name="description" content="IoT Admin Console — Register, Login, Gateway, Sensor, Device Credential, Ingest & Readings management" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="wrap" id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v1a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 9a7 7 0 0 0-14 0"/>
+            <path d="M12 12v6"/>
+            <path d="m8 18 4 4 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>IoT Admin Console</h1>
+          <p class="subtitle">Register → Login → Gateway → Sensor → Device Credential → Test Ingest → Readings</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="pill" id="statusPill">Ready</span>
+      </div>
+    </header>
+
+    <!-- API Base URLs -->
+    <div class="card card-settings">
+      <div class="card-header">
+        <h2>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          API Settings
+        </h2>
+      </div>
+      <div class="grid3">
+        <div class="form-group">
+          <label for="authBase">Auth API Base URL</label>
+          <input id="authBase" placeholder="https://AUTH-API.run.app" />
+        </div>
+        <div class="form-group">
+          <label for="accountBase">Account API Base URL</label>
+          <input id="accountBase" placeholder="https://ACCOUNT-API.run.app" />
+        </div>
+        <div class="form-group">
+          <label for="ingestBase">Ingest API Base URL</label>
+          <input id="ingestBase" placeholder="http://167.172.64.36" value="http://167.172.64.36" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnSaveSettings" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Save Settings
+        </button>
+        <button id="btnLoadSettings" class="btn btn-ghost">Load Settings</button>
+        <button id="btnHealthCheck" class="btn btn-ghost">Health Check</button>
+        <button id="btnClearLocal" class="btn btn-ghost btn-danger-text">Clear Local Data</button>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <nav class="tabs" id="tabNav">
+      <button class="tab" data-tab="home">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home
+      </button>
+      <button class="tab active" data-tab="auth">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Auth
+      </button>
+      <button class="tab" data-tab="gateway">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        Gateway
+      </button>
+      <button class="tab" data-tab="sensor">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Sensor
+      </button>
+      <button class="tab" data-tab="device">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+        Device
+      </button>
+      <button class="tab" data-tab="ingest">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        Ingest
+      </button>
+      <button class="tab" data-tab="readings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Readings
+      </button>
+      <button class="tab" data-tab="photoLine">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Photo / LINE
+      </button>
+    </nav>
+
+    <!-- HOME Section -->
+    <div id="home" class="section">
+      <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <h2>HOME</h2>
+          <button id="btnHomeRegister" class="btn">Register Device</button>
+        </div>
+        
+        <div class="form-group">
+          <label for="homeGatewaySelect">Select Gateway :</label>
+          <select id="homeGatewaySelect" style="width: 100%; max-width: 400px; padding: 8px; border: 1px solid var(--border-color); border-radius: 4px;">
+              <option value="">-- Load Gateway First --</option>
+          </select>
+        </div>
+        
+        <h3 style="margin-top: 24px; margin-bottom: 12px; font-weight: 500;">Registered Sensors</h3>
+        
+        <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: 4px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: center; font-size: 13px;">
+                <thead>
+                    <tr style="background: var(--bg-alt); border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 10px; font-weight: 500; white-space: nowrap;">S/N</th>
+                        <th style="padding: 10px; font-weight: 500;">Name</th>
+                        <th style="padding: 10px; font-weight: 500;">LOR</th>
+                        <th style="padding: 10px; font-weight: 500;">Max. Freq(Hz)</th>
+                        <th style="padding: 10px; font-weight: 500;">Cri. Freq(Hz)</th>
+                        <th style="padding: 10px; font-weight: 500;">Cri. Velo(mm/s)</th>
+                        <th style="padding: 10px; font-weight: 500;">Interval</th>
+                        <th style="padding: 10px; font-weight: 500;">H-Axis</th>
+                        <th style="padding: 10px; font-weight: 500;">V-Axis</th>
+                        <th style="padding: 10px; font-weight: 500;">A-Axis</th>
+                        <th style="padding: 10px; font-weight: 500;">Note</th>
+                    </tr>
+                </thead>
+                <tbody id="homeSensorsTbody">
+                    <tr><td colspan="11" style="padding: 15px;">Select Gateway to load sensors</td></tr>
+                </tbody>
+            </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTH Section -->
+    <div id="auth" class="section active">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>1) Register / Signup</h2>
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input id="regEmail" placeholder="user@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Password</label>
+            <div class="input-password-wrap">
+              <input id="regPassword" type="password" />
+              <button type="button" class="btn-toggle-pw" data-target="regPassword" aria-label="Toggle password visibility">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regUsername">Username</label>
+            <input id="regUsername" placeholder="zoom" />
+          </div>
+          <div class="form-group">
+            <label for="regOrg">Organization</label>
+            <input id="regOrg" placeholder="test-org" />
+          </div>
+          <div class="form-group">
+            <label for="regInvite">Invite Code (optional)</label>
+            <input id="regInvite" placeholder="ใส่ถ้าระบบ REQUIRE_INVITE=1" />
+          </div>
+          <div class="btn-row">
+            <button id="btnRegister" class="btn btn-primary">Register</button>
+            <button id="btnVerifyInvite" class="btn btn-ghost">Verify Invite</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>2) Login</h2>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input id="email" placeholder="user@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-password-wrap">
+              <input id="password" type="password" />
+              <button type="button" class="btn-toggle-pw" data-target="password" aria-label="Toggle password visibility">
+                <svg class="icon-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="icon-eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btnLogin" class="btn btn-primary">Login</button>
+            <button id="btnRefreshToken" class="btn btn-ghost">Refresh Token</button>
+            <button id="btnMe" class="btn btn-ghost">Auth /me</button>
+            <button id="btnWhoami" class="btn btn-ghost">Account /v1/whoami</button>
+          </div>
+          <div class="form-group">
+            <label for="token">Access Token</label>
+            <textarea id="token" placeholder="access_token จะมาอยู่ตรงนี้"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="refreshTokenField">Refresh Token</label>
+            <textarea id="refreshTokenField" placeholder="refresh_token ถ้ามี"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Invite Management</h2>
+          <p class="note">ต้องใช้ token ของ role owner/admin เท่านั้น</p>
+        </div>
+        <div class="grid3">
+          <div class="form-group">
+            <label for="inviteOrg">Invite Org</label>
+            <input id="inviteOrg" placeholder="test-org" />
+          </div>
+          <div class="form-group">
+            <label for="inviteRole">Invite Role</label>
+            <input id="inviteRole" value="member" />
+          </div>
+          <div class="form-group">
+            <label for="inviteTTL">TTL Seconds</label>
+            <input id="inviteTTL" type="number" value="604800" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inviteNote">Invite Note</label>
+          <input id="inviteNote" placeholder="optional" />
+        </div>
+        <div class="form-group">
+          <label for="inviteCode">Invite Code</label>
+          <input id="inviteCode" placeholder="สร้าง/ตรวจ/ยกเลิก invite code" />
+        </div>
+        <div class="btn-row">
+          <button id="btnCreateInvite" class="btn btn-primary">Create Invite</button>
+          <button id="btnVerifyInviteFromBox" class="btn btn-ghost">Verify Invite Code</button>
+          <button id="btnVoidInvite" class="btn btn-danger">Void Invite</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GATEWAY Section -->
+    <div id="gateway" class="section">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>3) Gateway</h2>
+          </div>
+          <div class="form-group">
+            <label for="gatewaySerial">Gateway Serial / Master Serial</label>
+            <input id="gatewaySerial" value="8CBFEA8530E4" />
+          </div>
+          <div class="form-group">
+            <label for="gatewayName">Gateway Name</label>
+            <input id="gatewayName" value="Master Test 01" />
+          </div>
+          <div class="btn-row">
+            <button id="btnCreateGateway" class="btn btn-primary">Create / Upsert</button>
+            <button id="btnGetGateway" class="btn btn-ghost">Get Gateway</button>
+            <button id="btnPatchGateway" class="btn btn-ghost">Patch Name</button>
+            <button id="btnDeleteGateway" class="btn btn-danger">Delete</button>
+          </div>
+          <p class="note">ถ้า Gateway มี Sensor ผูกอยู่ การลบต้อง confirm=true ระบบส่ง <code>?confirm=true</code> ให้แล้ว</p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>List Gateways</h2>
+          </div>
+          <div class="form-group">
+            <label for="gwLimit">Limit</label>
+            <input id="gwLimit" type="number" value="50" />
+          </div>
+          <div class="form-group">
+            <label for="gwStartAfter">Start After Serial</label>
+            <input id="gwStartAfter" placeholder="optional" />
+          </div>
+          <button id="btnListGateways" class="btn btn-primary">List Gateways</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SENSOR Section -->
+    <div id="sensor" class="section">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>4) Create Sensor</h2>
+          </div>
+          <div class="form-group">
+            <label for="sensorSerial">Sensor Serial</label>
+            <input id="sensorSerial" value="A2B907" />
+          </div>
+          <div class="form-group">
+            <label for="sensorGatewaySerial">Gateway Serial</label>
+            <input id="sensorGatewaySerial" value="8CBFEA8530E4" />
+          </div>
+          <div class="form-group">
+            <label for="sensorName">Sensor Name</label>
+            <input id="sensorName" value="Sensor Test 01" />
+          </div>
+
+          <div class="grid">
+            <div>
+              <div class="form-group"><label for="LOR">LOR</label><input id="LOR" type="number" /></div>
+              <div class="form-group"><label for="maxFrequency">Max Frequency</label><input id="maxFrequency" type="number" /></div>
+              <div class="form-group"><label for="odrThreshold">ODR Threshold</label><input id="odrThreshold" type="number" /></div>
+              <div class="form-group"><label for="frequencyAlarm">Frequency Alarm</label><input id="frequencyAlarm" type="number" value="0" /></div>
+            </div>
+            <div>
+              <div class="form-group"><label for="gThreshold">gThreshold</label><input id="gThreshold" type="number" value="0" /></div>
+              <div class="form-group"><label for="vThreshold">vThreshold</label><input id="vThreshold" type="number" value="0" /></div>
+              <div class="form-group"><label for="gScaleN">gScaleN</label><input id="gScaleN" type="number" /></div>
+              <div class="form-group"><label for="gScaleA">gScaleA</label><input id="gScaleA" type="number" /></div>
+            </div>
+          </div>
+
+          <h3>Interval / Start</h3>
+          <div class="grid">
+            <div>
+              <div class="form-group"><label for="intervalH">Interval Hour</label><input id="intervalH" type="number" value="0" /></div>
+              <div class="form-group"><label for="intervalMin">Interval Minute</label><input id="intervalMin" type="number" value="5" /></div>
+            </div>
+            <div>
+              <div class="form-group"><label for="startH">Start Hour</label><input id="startH" type="number" value="0" /></div>
+              <div class="form-group"><label for="startMin">Start Minute</label><input id="startMin" type="number" value="0" /></div>
+            </div>
+          </div>
+
+          <div class="form-group"><label for="horizontal">Horizontal</label><input id="horizontal" placeholder="optional" /></div>
+          <div class="form-group"><label for="vertical">Vertical</label><input id="vertical" placeholder="optional" /></div>
+          <div class="form-group"><label for="axial">Axial</label><input id="axial" placeholder="optional" /></div>
+          <div class="form-group"><label for="sensorNote">Note</label><input id="sensorNote" placeholder="created from html console" /></div>
+
+          <div class="btn-row">
+            <button id="btnCreateSensor" class="btn btn-primary">Create / Upsert</button>
+            <button id="btnGetSensor" class="btn btn-ghost">Get Sensor</button>
+            <button id="btnPatchSensor" class="btn btn-ghost">Patch Sensor</button>
+            <button id="btnDeleteSensor" class="btn btn-danger">Delete</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Sensor Link / List</h2>
+          </div>
+          <div class="form-group">
+            <label for="newGatewaySerial">New Gateway Serial for Relink</label>
+            <input id="newGatewaySerial" placeholder="new gateway serial" />
+          </div>
+          <div class="btn-row">
+            <button id="btnRelinkSensor" class="btn btn-primary">Relink Sensor</button>
+            <button id="btnListGatewaySensors" class="btn btn-ghost">List Sensors In Gateway</button>
+          </div>
+          <p class="note">
+            หมายเหตุ: account-api schema ไม่มี field <code>location</code> ใน create/patch sensor
+            ถ้าต้องใช้ location ใน LINE alert ต้องเพิ่ม field ใน backend schema หรือแก้ใน Firestore เอง
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVICE Section -->
+    <div id="device" class="section">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>5) Create Device Credential</h2>
+          </div>
+          <p class="note">
+            API นี้จะสร้าง <strong>deviceId + secret</strong> ให้เอง และบันทึกใน <code>devices/{deviceId}</code>
+            โดยต้องมี Gateway และ Sensor ก่อน
+          </p>
+          <div class="form-group">
+            <label for="deviceGatewaySerial">Gateway Serial</label>
+            <input id="deviceGatewaySerial" value="8CBFEA8530E4" />
+          </div>
+          <div class="form-group">
+            <label for="deviceSensorSerial">Sensor Serial</label>
+            <input id="deviceSensorSerial" value="A2B907" />
+          </div>
+          <div class="form-group">
+            <label for="deviceNote">Note</label>
+            <input id="deviceNote" value="ESP32 Master test" />
+          </div>
+          <button id="btnCreateDevice" class="btn btn-primary">Create Device Credential</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Credential Output</h2>
+          </div>
+          <div class="form-group">
+            <label for="deviceId">Device ID</label>
+            <input id="deviceId" placeholder="dev-xxxxxxxxxxxxxxxx" />
+          </div>
+          <div class="form-group">
+            <label for="deviceSecret">Device Secret</label>
+            <textarea id="deviceSecret" placeholder="secret จะแสดงตรงนี้ ให้เก็บไว้ดี ๆ"></textarea>
+          </div>
+          <button id="btnCopyEsp" class="btn btn-ghost">Generate ESP Constants</button>
+          <div class="form-group">
+            <label for="espConstants">ESP Constants</label>
+            <textarea id="espConstants" class="copybox" placeholder="เอาไปใส่ Arduino"></textarea>
+          </div>
+          <p class="danger-text small">อย่าส่ง secret ให้คนอื่น ถ้าหลุดให้สร้าง device ใหม่</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- INGEST Section -->
+    <div id="ingest" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2>6) Test Ingest</h2>
+        </div>
+        <p class="note">
+          ใช้หน้านี้แทน ESP32/Master ชั่วคราว เพื่อทดสอบ cloud pipeline ถ้าสำเร็จควรได้ HTTP <strong>202</strong>
+        </p>
+        <div class="grid">
+          <div class="form-group">
+            <label for="ingestDeviceId">Ingest Device ID</label>
+            <input id="ingestDeviceId" placeholder="ถ้าว่างจะใช้ Device ID ด้านบน" />
+          </div>
+          <div class="form-group">
+            <label for="ingestSecret">Ingest Secret</label>
+            <input id="ingestSecret" placeholder="ถ้าว่างจะใช้ Device Secret ด้านบน" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ingestBody">Payload JSON</label>
+          <textarea id="ingestBody"></textarea>
+        </div>
+        <div class="btn-row">
+          <button id="btnFillPayload" class="btn btn-ghost">Fill Default Payload</button>
+          <button id="btnTestIngest" class="btn btn-success">Test POST /ingest</button>
+          <button id="btnTestIngestV1" class="btn btn-ghost">Test POST /v1/ingest</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- READINGS Section -->
+    <div id="readings" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2>7) Readings</h2>
+        </div>
+        <p class="note">account-api จะเช็ก org ก่อนดึง BigQuery ดังนั้นต้อง login แล้ว token ต้องมี org</p>
+        <div class="grid3">
+          <div class="form-group">
+            <label for="readGatewaySerial">Gateway Serial</label>
+            <input id="readGatewaySerial" value="8CBFEA8530E4" />
+          </div>
+          <div class="form-group">
+            <label for="readSensorSerial">Sensor Serial</label>
+            <input id="readSensorSerial" value="A2B907" />
+          </div>
+          <div class="form-group">
+            <label for="readFunction">Function filter</label>
+            <input id="readFunction" placeholder="normal / alarm / optional" />
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="form-group">
+            <label for="readStart">Start time</label>
+            <input id="readStart" placeholder="ISO or epoch optional" />
+          </div>
+          <div class="form-group">
+            <label for="readEnd">End time</label>
+            <input id="readEnd" placeholder="ISO or epoch optional" />
+          </div>
+          <div class="form-group">
+            <label for="readLimit">Limit</label>
+            <input id="readLimit" type="number" value="10" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="readOrder">Order</label>
+          <select id="readOrder">
+            <option value="desc">desc</option>
+            <option value="asc">asc</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button id="btnReadByGateway" class="btn btn-primary">Get Readings By Gateway</button>
+          <button id="btnReadBySensor" class="btn btn-ghost">Get Readings By Sensor</button>
+          <button id="btnReadCustom" class="btn btn-ghost">Get Readings Custom</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTO / LINE Section -->
+    <div id="photoLine" class="section">
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h2>8) Sensor Photo</h2>
+          </div>
+          <div class="form-group">
+            <label for="photoSensorSerial">Sensor Serial</label>
+            <input id="photoSensorSerial" value="A2B907" />
+          </div>
+          <div class="form-group">
+            <label for="photoFile">Image File</label>
+            <input id="photoFile" type="file" accept="image/jpeg,image/png" />
+          </div>
+          <div class="btn-row">
+            <button id="btnUploadPhoto" class="btn btn-primary">Initiate + Upload</button>
+            <button id="btnGetPhoto" class="btn btn-ghost">Get Photo URL</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>9) LINE Config Per Gateway</h2>
+          </div>
+          <div class="form-group">
+            <label for="lineGatewaySerial">Gateway Serial</label>
+            <input id="lineGatewaySerial" value="8CBFEA8530E4" />
+          </div>
+          <div class="form-group">
+            <label for="lineChannelId">LINE Channel ID</label>
+            <input id="lineChannelId" />
+          </div>
+          <div class="form-group">
+            <label for="lineChannelSecret">LINE Channel Secret</label>
+            <input id="lineChannelSecret" />
+          </div>
+          <div class="form-group">
+            <label for="linePushTo">Push To / Group ID</label>
+            <input id="linePushTo" />
+          </div>
+          <div class="btn-row">
+            <button id="btnSaveLine" class="btn btn-primary">Save LINE Config</button>
+            <button id="btnGetLine" class="btn btn-ghost">Get LINE Config</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Panel Toggle Button -->
+    <button id="btnToggleResult" class="btn-result-toggle">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    </button>
+
+    <!-- Side Result Drawer -->
+    <div id="resultDrawer" class="result-drawer">
+      <div class="drawer-resizer" id="drawerResizer"></div>
+      <div class="drawer-header">
+        <h2 id="resultTitle">Result</h2>
+        <div class="drawer-header-actions">
+          <button id="btnCopyResult" class="btn btn-ghost btn-sm" title="Copy Data">Copy</button>
+          <button id="btnCloseResult" class="drawer-close" title="Close">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <pre id="result">Ready</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sensor Readings Modal -->
+  <div id="sensorModalOverlay" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalSensorTitle">Sensor Data</h3>
+        <button id="modalCloseBtn" class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Loading...
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
