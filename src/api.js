@@ -11,17 +11,15 @@
  * In production builds it calls the URL directly.
  */
 export async function proxyFetch(url, options = {}) {
-  if (import.meta.env.DEV) {
-    // Same-origin request → no CORS
-    return fetch('/__proxy', {
-      ...options,
-      headers: {
-        ...options.headers,
-        'x-target-url': url,
-      },
-    });
-  }
-  return fetch(url, options);
+  const proxyEndpoint = import.meta.env.DEV ? '/__proxy' : '/api/proxy';
+
+  return fetch(proxyEndpoint, {
+    ...options,
+    headers: {
+      ...options.headers,
+      'x-target-url': url,
+    },
+  });
 }
 
 /**
